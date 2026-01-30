@@ -171,6 +171,7 @@ The following DuckDB [SQL datatypes](https://duckdb.org/docs/sql/data_types/over
 | `UInt16`            | USMALLINT           |
 | `UInt32`            | UINTEGER            |
 | `UInt64`            | UBIGINT             |
+| `UInt128`           | UHUGEINT            |
 | `Float32`           | FLOAT               |
 | `Float64`           | DOUBLE              |
 | `String`            | VARCHAR             |

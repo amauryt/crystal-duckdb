@@ -53,7 +53,7 @@ module DuckDB
       INTERVAL = 15
       # Treated as `Int128`.
       HUGEINT = 16
-      # Treated as `UInt128`. # TODO: add support
+      # Treated as `UInt128`.
       UHUGEINT = 32
       # Treated as `String`.
       VARCHAR = 17
@@ -101,6 +101,11 @@ module DuckDB
     struct HugeInt
       lower : UInt64
       upper : Int64
+    end
+
+    struct UnsignedHugeInt
+      lower : UInt64
+      upper : UInt64
     end
 
     struct Decimal
@@ -213,6 +218,8 @@ module DuckDB
     fun value_uint32 = duckdb_value_uint32(result : Result*, col : Idx, row : Idx) : UInt32
     # Converts the specified value to an uint64_t. Returns 0 on failure or NULL.
     fun value_uint64 = duckdb_value_uint64(result : Result*, col : Idx, row : Idx) : UInt64
+   # Converts the specified value to an uhuge_int_t. Returns 0 on failure or NULL.
+    fun value_uhugeint = duckdb_value_uhugeint(result : Result*, col : Idx, row : Idx) : UnsignedHugeInt
     # Converts the specified value to a float. Returns 0.0 on failure or NULL.
     fun value_float = duckdb_value_float(result : Result*, col : Idx, row : Idx) : Float32
     # Converts the specified value to a double. Returns 0.0 on failure or NULL.
@@ -260,6 +267,7 @@ module DuckDB
     fun bind_uint16 = duckdb_bind_uint16(prepared_statement : PreparedStatement, param_idx : Idx, val : UInt16) : State
     fun bind_uint32 = duckdb_bind_uint32(prepared_statement : PreparedStatement, param_idx : Idx, val : UInt32) : State
     fun bind_uint64 = duckdb_bind_uint64(prepared_statement : PreparedStatement, param_idx : Idx, val : UInt64) : State
+    fun bind_uhugeint = duckdb_bind_uhugeint(prepared_statement : PreparedStatement, param_idx : Idx, val : UnsignedHugeInt) : State
     fun bind_float = duckdb_bind_float(prepared_statement : PreparedStatement, param_idx : Idx, val : Float32) : State
     fun bind_double = duckdb_bind_double(prepared_statement : PreparedStatement, param_idx : Idx, val : Float64) : State
     fun bind_date = duckdb_bind_date(prepared_statement : PreparedStatement, param_idx : Idx, val : Date) : State
@@ -289,13 +297,13 @@ module DuckDB
     fun append_int16 = duckdb_append_int16(appender : Appender, value : Int16) : State
     fun append_int32 = duckdb_append_int32(appender : Appender, value : Int32) : State
     fun append_int64 = duckdb_append_int64(appender : Appender, value : Int64) : State
-      
     fun append_hugeint = duckdb_append_hugeint(appender : Appender, value : HugeInt) : State
 
     fun append_uint8 = duckdb_append_uint8(appender : Appender, value : UInt8) : State
     fun append_uint16 = duckdb_append_uint16(appender : Appender, value : UInt16) : State
     fun append_uint32 = duckdb_append_uint32(appender : Appender, value : UInt32) : State
     fun append_uint64 = duckdb_append_uint64(appender : Appender, value : UInt64) : State
+    fun append_uhugeint = duckdb_append_uhugeint(appender : Appender, value : UnsignedHugeInt) : State
 
     fun append_float = duckdb_append_float(appender : Appender, value : Float32) : State
     fun append_double = duckdb_append_double(appender : Appender, value : Float64) : State

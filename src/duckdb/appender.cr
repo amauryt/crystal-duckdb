@@ -49,6 +49,11 @@ class DuckDB::Appender
     self
   end
 
+  def <<(value : UInt128)
+    check LibDuckDB.append_uhugeint(self, HugeIntHelper.u128_to_uhuge(value)), value
+    self
+  end
+
   def <<(value : Float32)
     check LibDuckDB.append_float(self, value), value
     self

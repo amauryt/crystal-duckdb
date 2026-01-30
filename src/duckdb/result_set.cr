@@ -85,6 +85,8 @@ class DuckDB::ResultSet < DB::ResultSet
         Interval.new lib_i.micros, lib_i.days, lib_i.months
       when .hugeint?
         HugeIntHelper.huge_to_i128(duckdb_value("hugeint"))
+      when .uhugeint?
+        HugeIntHelper.uhuge_to_u128(duckdb_value("uhugeint"))
       else
         # Treat non supported types as strings
         duckdb_set_string

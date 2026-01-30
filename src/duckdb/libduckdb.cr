@@ -17,56 +17,63 @@ module DuckDB
     end
 
     # DuckDB data type.
+    # See https://duckdb.org/docs/stable/clients/c/types
     enum Type
       # Invalid data type.
       INVALID = 0
       # Treated as `Bool`.
-      BOOLEAN
+      BOOLEAN = 1
       # Treated as `Int8`.
-      TINYINT
+      TINYINT = 2
       # Treated as `Int16`.
-      SMALLINT
+      SMALLINT = 3
       # Treated as `Int32`.
-      INTEGER
+      INTEGER = 4
       # Treated as `Int64`.
-      BIGINT
+      BIGINT = 5
       # Treated as `UInt8`.
-      UTINYINT
+      UTINYINT = 6
       # Treated as `UInt16`.
-      USMALLINT
+      USMALLINT = 7
       # Treated as `UInt32`.
-      UINTEGER
+      UINTEGER = 8
       # Treated as `UInt64`.
-      UBIGINT
+      UBIGINT = 9
       # Treated as `Float32`.
-      FLOAT
+      FLOAT = 10
       # Treated as `Float64`.
-      DOUBLE
+      DOUBLE = 11
       # Treated as `Time`.
-      TIMESTAMP
+      TIMESTAMP = 12
       # Treated as `DuckDB::Date`.
-      DATE
+      DATE = 13
       # Treated as `DuckDB::TimeOfDay`.
-      TIME
+      TIME = 14
       # Treated as `DuckDB::Interval`.
-      INTERVAL
+      INTERVAL = 15
       # Treated as `Int128`.
-      HUGEINT
+      HUGEINT = 16
+      # Treated as `UInt128`. # TODO: add support
+      UHUGEINT = 32
       # Treated as `String`.
-      VARCHAR
+      VARCHAR = 17
       # Treated as `Bytes`.
-      BLOB
+      BLOB = 18
       ## The following types are not used but are included for completeness
-      DECIMAL
-      TIMESTAMP_S
-      TIMESTAMP_MS
-      TIMESTAMP_NS
-      ENUM
-      LIST
-      STRUCT
-      MAP
-      UUID
-      JSON
+      DECIMAL  = 19
+      TIMESTAMP_S = 20
+      TIMESTAMP_MS = 21
+      TIMESTAMP_NS = 22
+      ENUM = 23
+      LIST = 24
+      STRUCT = 25
+      MAP = 26
+      ARRAY = 33
+      UUID = 27
+      UNION = 28
+      BIT = 29
+      TIME_TZ = 30
+      TIMESTAMP_TZ = 31
     end
 
 

@@ -317,6 +317,7 @@ module DuckDB
     fun append_varchar_length = duckdb_append_varchar_length(appender : Appender, val : LibC::Char*, length : Idx) : State
     fun append_blob = duckdb_append_blob(appender : Appender, data : Void*, length : Idx) : State
     fun append_null = duckdb_append_null(appender : Appender) : State
+    fun append_default = duckdb_append_default(appender : Appender) : State
 
     fun appender_flush = duckdb_appender_flush(appender : Appender) : State
     fun appender_close = duckdb_appender_close(appender : Appender) : State

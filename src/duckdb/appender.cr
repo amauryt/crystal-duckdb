@@ -1,4 +1,16 @@
 class DuckDB::Appender
+  
+  # Utility singleton Struct
+  # See https://forum.crystal-lang.org/t/extracting-singleton-functionality-into-modules/2162/3
+  struct DefaultValue
+    INSTANCE = new
+
+    private def initialize
+    end
+  end
+
+  DEFAULT = DefaultValue::INSTANCE
+
   getter table_name : String
 
   def initialize(connection : Connection, @table_name)
@@ -17,6 +29,11 @@ class DuckDB::Appender
     unless state.success?
       raise Exception.new("Failed to create appender for table '#{@table_name}'")
     end
+  end
+
+  def <<(value : Appender::DefaultValue)
+    check LibDuckDB.append_default(self), value
+    self
   end
 
   def <<(value : Nil)

@@ -154,6 +154,24 @@ DB.connect DuckDB::IN_MEMORY do |cnn|
 end
 ```
 
+It's also possible to append a DEFAULT value (NULL if the DEFAULT is not available for the given column) by using `DuckDB::Appender::DEFAULT`.
+
+```crystal
+require "duckdb"
+
+DB.connect DuckDB::IN_MEMORY do |cnn|
+  cnn.exec "create table guides (ultimate_answer integer default 42, question varchar, about varchar)"
+
+  cnn.appender("guides") do |appender|
+    appender.row do
+      row << DuckDB::Appender::DEFAULT # It will append 42
+      row << DuckDB::Appender::DEFAULT # It will append NULL
+      row << "Life, the Universe and Everything"
+    end
+  end
+end
+```
+
 ## Implemented datatypes
 
 The following DuckDB [SQL datatypes](https://duckdb.org/docs/sql/data_types/overview) plus 'NULL' are supported:

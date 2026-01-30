@@ -25,6 +25,19 @@ describe DuckDB::Appender do
       end
     end
   end
+  
+  it "appends the default value" do
+    DB.connect DuckDB::IN_MEMORY do |cnn|
+      cnn.exec "CREATE TABLE test_table (test_field INTEGER DEFAULT 42);"
+      cnn.appender("test_table") do |appender|
+        appender.row do |r|
+          r << Appender::DEFAULT
+        end
+      end  
+      actual = cnn.scalar("SELECT test_field FROM test_table;")
+      actual.should eq 42
+    end
+  end
 
   it_appends Nil, "BOOLEAN", nil
   it_appends Bool, "BOOLEAN", true

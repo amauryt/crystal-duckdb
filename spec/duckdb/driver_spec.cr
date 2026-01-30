@@ -16,7 +16,7 @@ describe Driver do
     it "should accept duckdb configuration params" do
       ["nulls_first", "nulls_last"].each do |value|
         with_db "null_order=#{value}" do |db|
-          config = db.scalar "SELECT current_setting('null_order')"
+          config = db.scalar "SELECT lower(current_setting('null_order'))"
           config.should eq value
         end
       end

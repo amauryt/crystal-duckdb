@@ -41,6 +41,7 @@ describe DuckDB::Appender do
 
   it_appends Nil, "BOOLEAN", nil
   it_appends Bool, "BOOLEAN", true
+  it_appends Bool, "BOOLEAN", false
   it_appends Int8, "TINYINT", 1_i8
   it_appends Int16, "SMALLINT", 1_i16
   it_appends Int32, "INTEGER", 1_i32
@@ -51,7 +52,8 @@ describe DuckDB::Appender do
   it_appends UInt64, "UBIGINT", 1_u64
   it_appends Float32, "FLOAT", 1.5_f32
   it_appends Float64, "DOUBLE", 1.5_f64
-  it_appends String, "VARCHAR", "hello"
+  it_appends String, "VARCHAR", "hello" # Inline Varchar (<= 12 chars)
+  it_appends String, "VARCHAR", "anticonstitutional" # Pointer Varchar (>12 chars)
   it_appends DuckDB::Date, "DATE", DuckDB::Date.new(2010, 1, 1)
   it_appends DuckDB::TimeOfDay, "TIME", DuckDB::TimeOfDay.new(10, 2, 1)
   it_appends DuckDB::Timestamp, "TIMESTAMP", DuckDB::Timestamp.new(Time::UNIX_EPOCH)
@@ -59,6 +61,11 @@ describe DuckDB::Appender do
   it_appends Int128, "HUGEINT", 170141183460469231731687303715884105727_i128
   it_appends UInt128, "UHUGEINT", 170141183460469231731687303715884105727_u128
 
-  ary = UInt8[0x44, 0x75, 0x63, 0x6b, 0x44, 0x42]
-  it_appends Bytes, "BLOB", Bytes.new(ary.to_unsafe, ary.size)
+  # Inline Varchar (<= 12 chars). Blobs are internally reprenseted the same as Varchars.
+  inline_ary = UInt8[0x44, 0x75, 0x63, 0x6b, 0x44, 0x42]
+  it_appends Bytes, "BLOB", Bytes.new(inline_ary.to_unsafe, inline_ary.size)
+
+  # Pointer Varchar (>12 chars). Blobs are internally reprenseted the same as Varchars.
+  pointer_ary = UInt8[0x44, 0x75, 0x63, 0x6b, 0x44, 0x42, 0x44, 0x75, 0x63, 0x6b, 0x44, 0x42, 0x44, 0x75]
+  it_appends Bytes, "BLOB", Bytes.new(pointer_ary.to_unsafe, pointer_ary.size)
 end

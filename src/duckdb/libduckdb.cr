@@ -10,7 +10,12 @@ module DuckDB
     type Appender = Void*
     type Arrow = Void*
     type Config = Void*
-
+    type Column = Void*
+    type DataChunk = Void*
+    type Vector = Void*
+    type Value = Void*
+    type LogicalType = Void*
+    
     enum State
       Success = 0
       Error   = 1
@@ -119,12 +124,21 @@ module DuckDB
       size : Idx
     end
 
-    struct Column
-      data : Void*
-      nullmask : CBool*
-      type : Type
-      name : LibC::Char*
-      internal_data : Void*
+    struct VarcharPointer
+      length : UInt32 
+      prefix : StaticArray(LibC::Char, 4)
+      ptr : LibC::Char*
+    end
+
+    struct VarcharInlined
+      length : UInt32 
+      inlined : StaticArray(LibC::Char, 12)
+    end
+
+    # Called `duckdb_string_t` on the C API
+    union Varchar
+      inlined : VarcharInlined
+      pointer : VarcharPointer
     end
 
     struct Result
@@ -134,7 +148,7 @@ module DuckDB
       columns : Column*
       error_message : LibC::Char*
       internal_data : Void*
-    end
+    end    
 
     # # NOTE: ARROW FUNCTIONS NOT IMPLEMENTED
 
@@ -181,9 +195,6 @@ module DuckDB
     # Returns the number of columns present in the result object.
     fun column_count = duckdb_column_count(result : Result*) : Idx
 
-    # Returns the number of rows present in the result object.
-    fun row_count = duckdb_row_count(result : Result*) : Idx
-
     # Returns the number of rows changed by the query stored in the result.
     # This is relevant only for INSERT/UPDATE/DELETE queries.
     # For other queries the rows_changed will be 0.
@@ -193,55 +204,7 @@ module DuckDB
     # The error is only set if `duckdb_query` returns `DuckDBError`.
     fun result_error = duckdb_result_error(result : Result*) : LibC::Char*
 
-
-    # # SAFE fetch functions
-    # These functions will perform conversions if necessary. On failure (e.g. if conversion cannot be performed) a special
-    # value is returned.
-
-    # Converts the specified value to a bool. Returns false on failure or NULL.
-    fun value_boolean = duckdb_value_boolean(result : Result*, col : Idx, row : Idx) : CBool
-    # Converts the specified value to an int8_t. Returns 0 on failure or NULL.
-    fun value_int8 = duckdb_value_int8(result : Result*, col : Idx, row : Idx) : Int8
-    # Converts the specified value to an int16_t. Returns 0 on failure or NULL.
-    fun value_int16 = duckdb_value_int16(result : Result*, col : Idx, row : Idx) : Int16
-    # Converts the specified value to an int64_t. Returns 0 on failure or NULL.
-    fun value_int32 = duckdb_value_int32(result : Result*, col : Idx, row : Idx) : Int32
-    # Converts the specified value to an int64_t. Returns 0 on failure or NULL.
-    fun value_int64 = duckdb_value_int64(result : Result*, col : Idx, row : Idx) : Int64
-    # Converts the specified value to an huge_int_t. Returns 0 on failure or NULL.
-    fun value_hugeint = duckdb_value_hugeint(result : Result*, col : Idx, row : Idx) : HugeInt
-    # Converts the specified value to an uint8_t. Returns 0 on failure or NULL.
-    fun value_uint8 = duckdb_value_uint8(result : Result*, col : Idx, row : Idx) : UInt8
-    # Converts the specified value to an uint16_t. Returns 0 on failure or NULL.
-    fun value_uint16 = duckdb_value_uint16(result : Result*, col : Idx, row : Idx) : UInt16
-    # Converts the specified value to an uint64_t. Returns 0 on failure or NULL.
-    fun value_uint32 = duckdb_value_uint32(result : Result*, col : Idx, row : Idx) : UInt32
-    # Converts the specified value to an uint64_t. Returns 0 on failure or NULL.
-    fun value_uint64 = duckdb_value_uint64(result : Result*, col : Idx, row : Idx) : UInt64
-   # Converts the specified value to an uhuge_int_t. Returns 0 on failure or NULL.
-    fun value_uhugeint = duckdb_value_uhugeint(result : Result*, col : Idx, row : Idx) : UnsignedHugeInt
-    # Converts the specified value to a float. Returns 0.0 on failure or NULL.
-    fun value_float = duckdb_value_float(result : Result*, col : Idx, row : Idx) : Float32
-    # Converts the specified value to a double. Returns 0.0 on failure or NULL.
-    fun value_double = duckdb_value_double(result : Result*, col : Idx, row : Idx) : Float64
-    # Converts the specified value to a date. Returns 0 on failure.
-    fun value_date = duckdb_value_date(result : Result*, col : Idx, row : Idx) : Date
-    # Converts the specified value to a time. Returns 0 on failure.
-    fun value_time = duckdb_value_time(result : Result*, col : Idx, row : Idx) : Time
-    # Converts the specified value to a timestamp. Returns 0 on failure.
-    fun value_timestamp = duckdb_value_timestamp(result : Result*, col : Idx, row : Idx) : Timestamp
-    # Converts the specified value to a interval. Returns 0 on failure.
-    fun value_interval = duckdb_value_interval(result : Result*, col : Idx, row : Idx) : Interval
-    # Converts the specified value to a string. Supports strings with null bytes and replaces `value_varchar`.
-    # The result must be freed with `free`.
-    fun value_string = duckdb_value_string(result : Result*, col : Idx, row : Idx) : LibC::Char*  
-    # Fetches a blob from a result set column. Returns a blob with blob.data set to nullptr on failure or NULL. The
-    # resulting "blob.data" must be freed with duckdb_free.
-    fun value_blob = duckdb_value_blob(result : Result*, col : Idx, row : Idx) : Blob
-    # Returns true if the value at the specified index is NULL, and false otherwise.
-    fun value_is_null = duckdb_value_is_null(result : Result*, col : Idx, row : Idx) : CBool
-
-    # # Memory allocation
+    # Memory allocation
 
     # Allocate [size] amounts of memory using the duckdb internal malloc function. Any memory allocated in this manner
     # should be freed using duckdb_free
@@ -323,5 +286,40 @@ module DuckDB
     fun appender_close = duckdb_appender_close(appender : Appender) : State
 
     fun appender_destroy = duckdb_appender_destroy(appender : Appender*) : State
+
+    # Streaming Result Interface
+
+    fun fetch_chunk = duckdb_fetch_chunk(result : Result) : DataChunk
+
+    # Data Chunks
+
+    fun destroy_data_chunk = duckdb_destroy_data_chunk(chunk : DataChunk*) : Void
+    fun data_chunk_reset = duckdb_data_chunk_reset(chunk : DataChunk) : Void
+    fun data_chunk_get_column_count = duckdb_data_chunk_get_column_count(chunk : DataChunk) : Void
+    fun data_chunk_get_vector = duckdb_data_chunk_get_vector(chunk : DataChunk, col_idx : Idx) : Vector
+    fun data_chunk_get_size = duckdb_data_chunk_get_size(chunk : DataChunk) : Idx
+
+
+    # Logical Type Interface
+
+    fun create_logical_type = duckdb_create_logical_type(type : Type) : LogicalType
+    fun get_type_id = duckdb_get_type_id(type : LogicalType) : Type
+    fun destroy_logical_type = duckdb_destroy_logical_type(type : LogicalType*) : Void
+
+    # Vectors
+
+    fun destroy_vector = duckdb_destroy_vector(vector : Vector*)
+    fun vector_get_column_type = duckdb_vector_get_column_type(vector : Vector) : LogicalType
+    fun vector_get_data = duckdb_vector_get_data(vector : Vector) : Void*
+    fun vector_get_validity = duckdb_vector_get_validity(vector : Vector) : UInt64*
+
+    
+    # Validity Mask
+
+    fun validity_row_is_valid = duckdb_validity_row_is_valid(validity : UInt64*, row : Idx) : CBool
+
+    # Helpers
+
+    fun string_is_inlined = duckdb_string_is_inlined(string : Varchar) : CBool
   end
 end

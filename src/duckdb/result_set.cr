@@ -1,95 +1,110 @@
 class DuckDB::ResultSet < DB::ResultSet
-  @row_index = -1
+  @data_chunk_row_index = -1_i64
+  @data_chunk_row_count = 0_u64
   @column_index = 0
 
-  macro duckdb_value(kind)
-    LibDuckDB.value_{{kind.id}}(self, @column_index, @row_index)
-  end
-
-  macro duckdb_set_string
-    lib_value = duckdb_value("string")
-    string = String.new(lib_value)
-    LibDuckDB.free(lib_value)
-    string
+  macro duckdb_vector_data_item(primitive_kind)
+    vector_data.unsafe_as(Pointer({{primitive_kind}}))[@data_chunk_row_index]
   end
 
   def initialize(@statement : Statement)
     check LibDuckDB.execute_prepared(duckdb_statement, out @result)
+    @data_chunk = LibDuckDB.fetch_chunk(@result)
   end
 
   def initialize(@statement : UnpreparedStatement)
     check LibDuckDB.query(@statement.connection, @statement.command, out @result)
+    @data_chunk = LibDuckDB.fetch_chunk(@result)
   end
 
   protected def do_close
+    LibDuckDB.destroy_data_chunk(pointerof(@data_chunk))
     LibDuckDB.destroy_result(self)
   end
 
   def move_next : Bool
-    @row_index += 1
-    return false if @row_index >= row_count
+    return false if @data_chunk.null? # First check is for initialization data chunk
+    @data_chunk_row_count = LibDuckDB.data_chunk_get_size(@data_chunk) if @data_chunk_row_count.zero?
+    @data_chunk_row_index += 1
+    if @data_chunk_row_index >= @data_chunk_row_count
+      LibDuckDB.destroy_data_chunk(pointerof(@data_chunk))
+      @data_chunk = LibDuckDB.fetch_chunk(@result)
+      return false if @data_chunk.null?
+      @data_chunk_row_index = -1_i64
+      @data_chunk_row_count = LibDuckDB.data_chunk_get_size(@data_chunk)
+    end
     @column_index = 0
-    true
+    return true
   end
 
   def read
+    vector = LibDuckDB.data_chunk_get_vector(@data_chunk, @column_index)
+    vector_validity = LibDuckDB.vector_get_validity(vector)
 
-    unless duckdb_value("is_null").zero?
+    if LibDuckDB.validity_row_is_valid(vector_validity, @data_chunk_row_index).zero?
       @column_index += 1
       return nil
     end
+
+    vector_data = LibDuckDB.vector_get_data(vector)
 
     column_type = LibDuckDB.column_type(self, @column_index)
 
     value = case column_type
       when .invalid?
-        raise Exception.new("Invalid column type at row #{@row_index} and column #{@column_index}")
-      when .tinyint?
-        duckdb_value("int8")
-      when .smallint?
-        duckdb_value("int16")
-      when .integer?
-        duckdb_value("int32")
-      when .bigint?
-        duckdb_value("int64")
-      when .utinyint?
-        duckdb_value("uint8")
-      when .usmallint?
-        duckdb_value("uint16")
-      when .uinteger?
-        duckdb_value("uint32")
-      when .ubigint?
-        duckdb_value("uint64")
-      when .float?
-        duckdb_value("float")
-      when .double?
-        duckdb_value("double")
+        raise Exception.new("Invalid column type at column index #{@column_index}")
       when .boolean?
-        duckdb_value("boolean") != 0
+        duckdb_vector_data_item(LibDuckDB::CBool) != 0_u8
+      when .tinyint?
+        duckdb_vector_data_item(Int8)
+      when .smallint?
+        duckdb_vector_data_item(Int16)
+      when .integer?
+        duckdb_vector_data_item(Int32)
+      when .bigint?
+        duckdb_vector_data_item(Int64)
+      when .utinyint?
+        duckdb_vector_data_item(UInt8)
+      when .usmallint?
+        duckdb_vector_data_item(UInt16)
+      when .uinteger?
+        duckdb_vector_data_item(UInt32)
+      when .ubigint?
+        duckdb_vector_data_item(UInt64)
+      when .float?
+        duckdb_vector_data_item(Float32)
+      when .double?
+        duckdb_vector_data_item(Float64)
       when .varchar?
-        duckdb_set_string
+        varchar = duckdb_vector_data_item(LibDuckDB::Varchar)
+        size = varchar.inlined.length # same as varchar.pointer.length
+        string_chars = LibDuckDB.string_is_inlined(varchar) == 0 ? varchar.pointer.ptr : varchar.inlined.inlined
+        String.new(size) do |buffer|  
+          size.times {|i| buffer[i] = string_chars[i]}
+          {size, size}
+        end
       when .blob?
-        blob = duckdb_value("blob")
-        bytes = Bytes.new(blob.size)
-        bytes.copy_from(blob.data.as(UInt8*), blob.size)
-        LibDuckDB.free(blob.data)
+        blob = duckdb_vector_data_item(LibDuckDB::Varchar) # The internal type of Blobs is LibDuckDB::Varchar
+        size = blob.inlined.length # same as blob.pointer.length
+        data_ptr = LibDuckDB.string_is_inlined(blob) == 0 ? blob.pointer.ptr : blob.inlined.inlined.to_unsafe
+        bytes = Bytes.new(size)
+        bytes.copy_from(data_ptr, size)
         bytes
       when .timestamp?
-        Timestamp.new duckdb_value("timestamp").micros
+        Timestamp.new duckdb_vector_data_item(LibDuckDB::Timestamp).micros
       when .date?
-        Date.new duckdb_value("date").days
+        Date.new duckdb_vector_data_item(LibDuckDB::Date).days
       when .time?
-        TimeOfDay.new duckdb_value("time").micros
+        TimeOfDay.new duckdb_vector_data_item(LibDuckDB::Time).micros
       when .interval?
-        lib_i = duckdb_value("interval")
-        Interval.new lib_i.micros, lib_i.days, lib_i.months
+        interval = duckdb_vector_data_item(LibDuckDB::Interval)
+        Interval.new interval.micros, interval.days, interval.months
       when .hugeint?
-        HugeIntHelper.huge_to_i128(duckdb_value("hugeint"))
+        HugeIntHelper.huge_to_i128(duckdb_vector_data_item(LibDuckDB::HugeInt))
       when .uhugeint?
-        HugeIntHelper.uhuge_to_u128(duckdb_value("uhugeint"))
+        HugeIntHelper.uhuge_to_u128(duckdb_vector_data_item(LibDuckDB::UnsignedHugeInt))
       else
-        # Treat non supported types as strings
-        duckdb_set_string
+        raise Exception.new("Reading DuckDB type #{column_type} is not supported.")
       end
     @column_index += 1
     value
@@ -116,10 +131,6 @@ class DuckDB::ResultSet < DB::ResultSet
     @column_index <= column_count ? @column_index : column_count
   end
 
-  protected def row_count
-    LibDuckDB.row_count(self).to_i64
-  end
-
   protected def rows_changed
     LibDuckDB.rows_changed(self).to_i64
   end
@@ -134,7 +145,7 @@ class DuckDB::ResultSet < DB::ResultSet
 
   private def check(state : LibDuckDB::State)
     unless state.success?
-      message_p = LibDuckDB.result_error(self)
+      message_p = LibDuckDB.result_error(pointerof(@result))
 
       message = if message_p.null?
                   "Error with command `#{@statement.command}`"

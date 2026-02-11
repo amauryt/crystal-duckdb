@@ -1,6 +1,20 @@
 require "../spec_helper"
 
 describe DuckDB::ResultSet do
+  it "raises with unsupported types" do
+    with_db do |db|
+      db.exec "CREATE TABLE test_table (test_decimal decimal(2,1))"
+      db.exec "INSERT INTO test_table (test_decimal) values (1.0::DECIMAL(2,1))"
+      db.query("SELECT test_decimal FROM test_table") do |rs|
+        rs.each do
+          expect_raises(DuckDB::Exception, message: /DuckDB type/) do
+            rs.read
+          end
+        end
+      end
+    end
+  end
+
   it "reads integer data types" do
     with_db do |db|
       db.exec "CREATE TABLE test_table (test_int integer)"

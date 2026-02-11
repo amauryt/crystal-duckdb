@@ -32,13 +32,23 @@ If you are using a non-stable version of the engine, be sure to use the correct 
 
 ## Prerequisites
 
-You must have a **compatible DuckDB engine** installed and available as a dynamic library within your app.
+You must have a **compatible DuckDB engine** installed and available as a dynamic library within your app under the name `duckdb`.
+The specifics vary by operating system and installation of DuckDB library.
+In some cases you might need to use the environment variables `LIBRARY_PATH` or `CRYSTAL_LIBRARY_PATH`.
 
 For MacOS (and many Linux distributions) the simplest way to install DuckDB is via homebrew:
 
 ```
 brew install duckdb
 ```
+
+Beware that if you use an Apple Silicon processor, [Homebrew libraries are not longer automatically added to the library search path](https://github.com/Homebrew/brew/issues/13481).
+In that case, use one of the above environment variables. For instance, to run the specs against Homebrew's DuckDB library:
+
+```bash
+LIBRARY_PATH=$HOMEBREW_PREFIX/lib crystal spec
+```
+
 
 ## Installation
 
@@ -200,7 +210,7 @@ The following DuckDB [SQL datatypes](https://duckdb.org/docs/sql/data_types/over
 | `DuckDB::Interval`  | INTERVAL            |
 
 
-All other DuckDB SQL datatypes are treated as `String`.
+All other DuckDB SQL datatypes will raise an exception because they are not supported.
 
 You can also use `DuckDB::Any`, which augments `DB::Any` according to the table above.
 

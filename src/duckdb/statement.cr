@@ -16,7 +16,8 @@ class DuckDB::Statement < DB::Statement
       bind_arg(index, arg)
     end
     result = ResultSet.new(self)
-    DB::ExecResult.new result.rows_changed.to_i64, result.rows_changed.to_i64
+    rows_changed = result.rows_changed
+    DB::ExecResult.new rows_changed, rows_changed
   end
 
   protected def do_close

@@ -115,6 +115,12 @@ class DuckDB::Appender
     self << Timestamp.new(value)
   end
 
+  def <<(value : UUID)
+    libvalue = HugeIntHelper.uuid_to_libuuid(value)
+    check LibDuckDB.append_value(self, libvalue), value
+    self
+  end
+
   def row(&block)
     begin_row
     yield self

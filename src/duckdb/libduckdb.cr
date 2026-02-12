@@ -148,7 +148,7 @@ module DuckDB
       columns : Column*
       error_message : LibC::Char*
       internal_data : Void*
-    end    
+    end
 
     # # NOTE: ARROW FUNCTIONS NOT IMPLEMENTED
 
@@ -241,6 +241,7 @@ module DuckDB
     fun bind_varchar_length = duckdb_bind_varchar_length(prepared_statement : PreparedStatement, param_idx : Idx, val : LibC::Char*, length : Idx) : State
     fun bind_blob = duckdb_bind_blob(prepared_statement : PreparedStatement, param_idx : Idx, data : Void*, length : Idx) : State
     fun bind_null = duckdb_bind_null(prepared_statement : PreparedStatement, param_idx : Idx) : State
+    fun bind_value = duckdb_bind_value(prepared_statement : PreparedStatement, param_idx : Idx, val : Value) : State
 
     # Executes the prepared statements with currently bound parameters
     fun execute_prepared = duckdb_execute_prepared(prepared_statement : PreparedStatement, out_result : Result*) : State
@@ -280,10 +281,14 @@ module DuckDB
     fun append_varchar_length = duckdb_append_varchar_length(appender : Appender, val : LibC::Char*, length : Idx) : State
     fun append_blob = duckdb_append_blob(appender : Appender, data : Void*, length : Idx) : State
     fun append_null = duckdb_append_null(appender : Appender) : State
+
+    fun append_value = duckdb_append_value(appender : Appender, val : Value) : State
+
     fun append_default = duckdb_append_default(appender : Appender) : State
 
     fun appender_flush = duckdb_appender_flush(appender : Appender) : State
     fun appender_close = duckdb_appender_close(appender : Appender) : State
+
 
     fun appender_destroy = duckdb_appender_destroy(appender : Appender*) : State
 
@@ -313,7 +318,7 @@ module DuckDB
     fun vector_get_data = duckdb_vector_get_data(vector : Vector) : Void*
     fun vector_get_validity = duckdb_vector_get_validity(vector : Vector) : UInt64*
 
-    
+
     # Validity Mask
 
     fun validity_row_is_valid = duckdb_validity_row_is_valid(validity : UInt64*, row : Idx) : CBool
@@ -321,5 +326,9 @@ module DuckDB
     # Helpers
 
     fun string_is_inlined = duckdb_string_is_inlined(string : Varchar) : CBool
+
+    # Values
+
+    fun create_uuid = duckdb_create_uuid(input : UnsignedHugeInt) : Value
   end
 end

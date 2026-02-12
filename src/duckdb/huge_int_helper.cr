@@ -37,5 +37,24 @@ module DuckDB
       result.lower = UInt64.from_io(aux_io, FORMAT)
       result
     end
+
+    def self.uuid_to_libuuid(value : UUID) : LibDuckDB::Value
+      aux_io = IO::Memory.new(value.bytes.to_slice)
+      result = LibDuckDB::UnsignedHugeInt.new
+      result.upper = UInt64.from_io(aux_io, FORMAT)
+      result.lower = UInt64.from_io(aux_io, FORMAT)
+      LibDuckDB.create_uuid(result)
+    end
+
+    def self.uhuge_to_uuid(value : LibDuckDB::UnsignedHugeInt) : UUID
+      aux_io = IO::Memory.new(16)
+      aux_io.write_bytes(value.upper, FORMAT)
+      aux_io.write_bytes(value.lower, FORMAT)
+      aux_slice = aux_io.to_slice
+      # Internally, DuckDB flips the initial bit of the initial byte for UUID
+      # See https://github.com/duckdb/duckdb/issues/19513#issuecomment-3453949330
+      aux_slice[0] = aux_slice[0] ^= 0x80
+      UUID.new(aux_slice)
+    end
   end
 end

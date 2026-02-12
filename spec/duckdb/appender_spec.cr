@@ -68,4 +68,7 @@ describe DuckDB::Appender do
   # Pointer Varchar (>12 chars). Blobs are internally reprenseted the same as Varchars.
   pointer_ary = UInt8[0x44, 0x75, 0x63, 0x6b, 0x44, 0x42, 0x44, 0x75, 0x63, 0x6b, 0x44, 0x42, 0x44, 0x75]
   it_appends Bytes, "BLOB", Bytes.new(pointer_ary.to_unsafe, pointer_ary.size)
+
+  random_uuid = UUID.v4()
+  it_appends UUID, "UUID", random_uuid
 end

@@ -46,6 +46,10 @@ class DuckDB::Statement < DB::Statement
     check LibDuckDB.bind_uhugeint(self, index, HugeIntHelper.u128_to_uhuge(value))
   end
 
+  private def bind_arg(index, value : UUID)
+    check LibDuckDB.bind_value(self, index, HugeIntHelper.uuid_to_libuuid(value))
+  end
+
   private def bind_arg(index, value : Float32)
     check LibDuckDB.bind_float(self, index, value)
   end

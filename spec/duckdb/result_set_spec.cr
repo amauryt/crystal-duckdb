@@ -27,6 +27,20 @@ describe DuckDB::ResultSet do
     end
   end
 
+  it "reads uuid types" do
+    with_db do |db|
+      test_uuid = UUID.v4()
+      db.exec "CREATE TABLE test_table (test_uuid uuid)"
+      timestamp = Time.utc
+      db.exec "INSERT INTO test_table (test_uuid) values (?)", test_uuid
+      db.query("SELECT test_uuid FROM test_table") do |rs|
+        rs.each do
+          rs.read.should eq(test_uuid)
+        end
+      end
+    end
+  end
+
   it "reads string data types" do
     with_db do |db|
       db.exec "CREATE TABLE test_table (test_text text)"

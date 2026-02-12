@@ -204,6 +204,7 @@ The following DuckDB [SQL datatypes](https://duckdb.org/docs/sql/data_types/over
 | `Float64`           | DOUBLE              |
 | `String`            | VARCHAR             |
 | `Bytes`             | BLOB                |
+| `UUID`              | UUID                |
 | `DuckDB::Date`      | DATE                |
 | `DuckDB::TimeOfDay` | TIME                |
 | `DuckDB::Timestamp` | TIMESTAMP           |

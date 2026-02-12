@@ -78,11 +78,8 @@ class DuckDB::ResultSet < DB::ResultSet
       when .varchar?
         varchar = duckdb_vector_data_item(LibDuckDB::Varchar)
         size = varchar.inlined.length # same as varchar.pointer.length
-        string_chars = LibDuckDB.string_is_inlined(varchar) == 0 ? varchar.pointer.ptr : varchar.inlined.inlined
-        String.new(size) do |buffer|  
-          size.times {|i| buffer[i] = string_chars[i]}
-          {size, size}
-        end
+        string_ptr = LibDuckDB.string_is_inlined(varchar) == 0 ? varchar.pointer.ptr : varchar.inlined.inlined.to_unsafe
+        String.new(string_ptr, size)
       when .blob?
         blob = duckdb_vector_data_item(LibDuckDB::Varchar) # The internal type of Blobs is LibDuckDB::Varchar
         size = blob.inlined.length # same as blob.pointer.length

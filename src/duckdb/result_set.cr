@@ -30,7 +30,7 @@ class DuckDB::ResultSet < DB::ResultSet
       LibDuckDB.destroy_data_chunk(pointerof(@data_chunk))
       @data_chunk = LibDuckDB.fetch_chunk(@result)
       return false if @data_chunk.null?
-      @data_chunk_row_index = -1_i64
+      @data_chunk_row_index = 0_i64
       @data_chunk_row_count = LibDuckDB.data_chunk_get_size(@data_chunk)
     end
     @column_index = 0

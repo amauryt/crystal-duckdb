@@ -120,4 +120,23 @@ describe DuckDB::ResultSet do
       results.should eq expected
     end
   end
+
+  it "reads multiple data chunks" do
+    # The typical data chunk size is 2048
+    # See https://duckdb.org/docs/stable/clients/c/data_chunk
+    upper_limit = 2048 * 3
+    expected_values = (0..upper_limit).to_a
+    with_cnn do |cnn|
+      cnn.exec "CREATE TABLE test_table (test_field integer);"
+      cnn.appender("test_table") do |appender|
+        expected_values.each do |value|
+          appender.row do |r|
+            r << value
+          end
+        end
+      end
+      actual_values = cnn.query_all("SELECT test_field FROM test_table", as: Int32)
+      actual_values.should eq(expected_values)
+    end
+  end
 end

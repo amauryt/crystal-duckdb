@@ -102,6 +102,8 @@ class DuckDB::ResultSet < DB::ResultSet
         HugeIntHelper.uhuge_to_u128(duckdb_vector_data_item(LibDuckDB::UnsignedHugeInt))
       when .uuid?
         HugeIntHelper.uhuge_to_uuid(duckdb_vector_data_item(LibDuckDB::UnsignedHugeInt))
+      when .bit?
+        BitStringHelper.varchar_to_bitarray(duckdb_vector_data_item(LibDuckDB::Varchar))
       else
         raise Exception.new("Reading DuckDB type #{column_type} is not supported.")
       end

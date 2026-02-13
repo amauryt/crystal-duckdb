@@ -1,5 +1,6 @@
 require "db"
 require "uuid"
+require "bit_array"
 require "./duckdb/**"
 
 module DuckDB
@@ -15,5 +16,5 @@ module DuckDB
 
   TIMEZONE = Time::Location::UTC
 
-  alias Any = DB::Any | Int8 | Int16 | UInt8 | UInt16 | UInt32 | UInt64 | DuckDB::Date | DuckDB::TimeOfDay | DuckDB::Timestamp | DuckDB::Interval | Int128 | UInt128 | UUID
+  alias Any = DB::Any | Int8 | Int16 | UInt8 | UInt16 | UInt32 | UInt64 | DuckDB::Date | DuckDB::TimeOfDay | DuckDB::Timestamp | DuckDB::Interval | Int128 | UInt128 | UUID | BitArray
 end

@@ -141,6 +141,12 @@ module DuckDB
       pointer : VarcharPointer
     end
 
+    struct Bit
+      data : UInt8*
+      size : Idx
+    end
+
+
     struct Result
       column_count : Idx
       row_count : Idx
@@ -329,6 +335,7 @@ module DuckDB
 
     # Values
 
+    fun create_bit = duckdb_create_bit(input : Bit) : Value
     fun create_uuid = duckdb_create_uuid(input : UnsignedHugeInt) : Value
   end
 end

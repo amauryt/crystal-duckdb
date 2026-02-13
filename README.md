@@ -205,6 +205,7 @@ The following DuckDB [SQL datatypes](https://duckdb.org/docs/sql/data_types/over
 | `String`            | VARCHAR             |
 | `Bytes`             | BLOB                |
 | `UUID`              | UUID                |
+| `BitArray`          | BITSTRING           |
 | `DuckDB::Date`      | DATE                |
 | `DuckDB::TimeOfDay` | TIME                |
 | `DuckDB::Timestamp` | TIMESTAMP           |

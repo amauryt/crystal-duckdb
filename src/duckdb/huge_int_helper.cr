@@ -38,7 +38,7 @@ module DuckDB
       result
     end
 
-    def self.uuid_to_libuuid(value : UUID) : LibDuckDB::Value
+    def self.uuid_to_libvalue(value : UUID) : LibDuckDB::Value
       aux_io = IO::Memory.new(value.bytes.to_slice)
       result = LibDuckDB::UnsignedHugeInt.new
       result.upper = UInt64.from_io(aux_io, FORMAT)

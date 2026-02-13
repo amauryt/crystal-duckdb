@@ -71,4 +71,7 @@ describe DuckDB::Appender do
 
   random_uuid = UUID.v4()
   it_appends UUID, "UUID", random_uuid
+
+  bit_array = BitArray.new(18) { |i| i % 2 == 0 }
+  it_appends BitArray, "BITSTRING", bit_array
 end

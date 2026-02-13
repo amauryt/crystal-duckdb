@@ -116,7 +116,13 @@ class DuckDB::Appender
   end
 
   def <<(value : UUID)
-    libvalue = HugeIntHelper.uuid_to_libuuid(value)
+    libvalue = HugeIntHelper.uuid_to_libvalue(value)
+    check LibDuckDB.append_value(self, libvalue), value
+    self
+  end
+
+  def <<(value : BitArray)
+    libvalue = BitStringHelper.bitarray_to_libvalue(value)
     check LibDuckDB.append_value(self, libvalue), value
     self
   end

@@ -140,17 +140,22 @@ describe DuckDB::ResultSet do
     end
   end
 
-  it "reads bitstring types", focus: true do
+  it "reads bitstring types" do
     with_db do |db|
-      db.exec "CREATE TABLE test_table (test_uuid bitstring)"
-      #db.exec "INSERT INTO test_table (test_uuid) values (?)", test_uuid
-      db.query("SELECT '10'::BITSTRING") do |rs|
-        rs.each do
-          #rs.read.should eq(test_uuid)
-          bit_array = rs.read.as(BitArray)
-          puts BitStringHelper.bitarray_to_value(bit_array)
-        end
+      expected = [
+        BitArray.new(1) { true },
+        BitArray.new(7) { true },
+        BitArray.new(8) { true },
+        BitArray.new(9) { true },
+        BitArray.new(16) { |i| i % 3 == 0 },
+        BitArray.new(18) { |i| i % 2 == 0 }
+      ]
+      db.exec "CREATE TABLE test_table (test_bit_array bitstring)"
+      expected.each do |test_bit_array|
+        db.exec "INSERT INTO test_table (test_bit_array) values (?)", test_bit_array
       end
+      actual = db.query_all("SELECT test_bit_array FROM test_table", as: BitArray)
+      actual.should eq(expected)
     end
   end
 end

@@ -1,6 +1,6 @@
 require "../spec_helper"
 
-describe Driver do
+describe DuckDB::Driver do
   it "should register duckdb name" do
     DB.driver_class("duckdb").should eq(DuckDB::Driver)
   end

@@ -36,6 +36,10 @@ You must have a **compatible DuckDB engine** installed and available as a dynami
 The specifics vary by operating system and installation of DuckDB library.
 In some cases you might need to use the environment variables `LIBRARY_PATH` or `CRYSTAL_LIBRARY_PATH`.
 
+To get the string of the linked DuckDB engine version, you can use `DuckDB.engine_version`.
+
+### MacOS
+
 For MacOS (and many Linux distributions) the simplest way to install DuckDB is via homebrew:
 
 ```
@@ -48,7 +52,6 @@ In that case, use one of the above environment variables. For instance, to run t
 ```bash
 LIBRARY_PATH=$HOMEBREW_PREFIX/lib crystal spec
 ```
-
 
 ## Installation
 
@@ -95,7 +98,7 @@ DB.connect "duckdb://./data.db" do |cnn|
 end
 ```
 
-For an in-memory database you can use `DuckDB::IN_MEMORY`. 
+For an in-memory database you can use `DuckDB::IN_MEMORY`.
 
 ```crystal
 require "duckdb"
@@ -160,7 +163,7 @@ DB.connect DuckDB::IN_MEMORY do |cnn|
         row << contact.is_active
       end
     end
-  end 
+  end
 end
 ```
 

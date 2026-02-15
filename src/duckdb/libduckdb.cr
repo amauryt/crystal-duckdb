@@ -15,7 +15,7 @@ module DuckDB
     type Vector = Void*
     type Value = Void*
     type LogicalType = Void*
-    
+
     enum State
       Success = 0
       Error   = 1
@@ -125,13 +125,13 @@ module DuckDB
     end
 
     struct VarcharPointer
-      length : UInt32 
+      length : UInt32
       prefix : StaticArray(LibC::Char, 4)
       ptr : LibC::Char*
     end
 
     struct VarcharInlined
-      length : UInt32 
+      length : UInt32
       inlined : StaticArray(LibC::Char, 12)
     end
 
@@ -174,6 +174,8 @@ module DuckDB
     # Closes the specified connection handle
     fun disconnect = duckdb_disconnect(connection : Connection*) : Void
 
+    # Returns the version of the linked DuckDB, with a version postfix for dev versions
+    fun library_version = duckdb_library_version() : LibC::Char*
 
     # Initializes an empty configuration object that can be used to provide start-up options for the DuckDB instance
     # through `open_ext`

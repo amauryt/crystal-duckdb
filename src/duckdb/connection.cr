@@ -14,7 +14,7 @@ class DuckDB::Connection < DB::Connection
     end
 
     def self.from_uri(uri : URI)
-      filename = URI.decode_www_form((uri.host || "") + uri.path)
+      filename = URI.decode_www_form((uri.hostname || "") + uri.path)
       params = HTTP::Params.parse(uri.query || "")
       config_params = Hash(String, String).new
       params.each do |param|

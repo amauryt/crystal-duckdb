@@ -3,7 +3,7 @@ require "../spec_helper"
 describe DuckDB::Timestamp do
   describe "#initialize" do
     it "raises if time is not in UTC" do
-      time = Time.local
+      time = Time.local Time::Location.load("Europe/Rome")
       expect_raises(ArgumentError) do
         timestamp = DuckDB::Timestamp.new(time)
       end

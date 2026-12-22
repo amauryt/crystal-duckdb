@@ -54,6 +54,23 @@ class DuckDB::Connection < DB::Connection
     appender.close
   end
 
+  # :inherit:
+  def driver_name : String
+    "duckdb"
+  end
+
+  # :inherit:
+  def server_name : String?
+    "DuckDB"
+  end
+
+  # :inherit:
+  #
+  # DuckDB is embedded, so this is the version of the linked DuckDB library.
+  def server_version : String?
+    DuckDB.engine_version
+  end
+
   def do_close
     super
     LibDuckDB.disconnect(pointerof(@conn))

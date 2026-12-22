@@ -13,7 +13,7 @@ class DuckDB::ResultSet < DB::ResultSet
   end
 
   def initialize(@statement : UnpreparedStatement)
-    check LibDuckDB.query(@statement.connection, @statement.command, out @result)
+    check LibDuckDB.query(@statement.connection.as(DuckDB::Connection), @statement.command, out @result)
     @data_chunk = LibDuckDB.fetch_chunk(@result)
   end
 

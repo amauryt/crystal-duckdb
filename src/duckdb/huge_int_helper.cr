@@ -53,7 +53,7 @@ module DuckDB
       aux_slice = aux_io.to_slice
       # Internally, DuckDB flips the initial bit of the initial byte for UUID
       # See https://github.com/duckdb/duckdb/issues/19513#issuecomment-3453949330
-      aux_slice[0] = aux_slice[0] ^= 0x80
+      aux_slice[0] ^= 0x80
       UUID.new(aux_slice)
     end
   end
